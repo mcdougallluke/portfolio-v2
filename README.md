@@ -1,70 +1,80 @@
-# Getting Started with Create React App
+# lukemcd.dev
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Personal site for Luke McDougall — Senior iOS Engineer at Target.
 
-## Available Scripts
+Single-page React app with a Liquid Glass visual language: translucent layered
+surfaces with directional specular edges, lit by a single static light source.
+Achromatic palette with one accent. Light and dark.
 
-In the project directory, you can run:
+## Stack
 
-### `npm start`
+| | |
+|---|---|
+| Build | Vite 7 |
+| UI | React 19 |
+| Styling | Tailwind CSS 4 (CSS-first config, no `tailwind.config.js`) |
+| Runtime deps | `react`, `react-dom` — that's the whole list |
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+Icons are hand-rolled inline SVG in `src/components/Icons.jsx`. Smooth scrolling
+is native CSS. There is no icon library, no scroll library, and no animation library.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Commands
 
-### `npm test`
+```bash
+npm install
+npm run dev       # dev server on :5173
+npm run build     # production build to dist/
+npm run preview   # serve the production build locally
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Where things live
 
-### `npm run build`
+```
+index.html              entry + all meta/OG tags
+src/
+  main.jsx              React root
+  App.jsx               section composition
+  index.css             design tokens + Liquid Glass material  ← the design system
+  data/content.js       ALL page copy, in one file
+  lib/
+    useReveal.js        IntersectionObserver scroll reveal
+    useTheme.js         light / dark / system appearance
+  components/
+    Ambient.jsx         static light source the glass refracts
+    Nav.jsx             floating glass capsule + scroll-spy
+    Section.jsx         shared section shell
+    Hero.jsx  Work.jsx  Stack.jsx  About.jsx  Contact.jsx  Footer.jsx
+    Icons.jsx           inline SVG set
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**To change any wording, edit `src/data/content.js`.** Components read from it;
+none of the copy is hardcoded in JSX.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+Copy register is deliberately flat — fragments over sentences, concrete nouns,
+no rhetorical closers. If a line reads like a slogan, it does not belong.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Design system notes
 
-### `npm run eject`
+Themes are defined as CSS custom properties in `src/index.css`:
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- Light values live on bare `:root`.
+- Dark overrides appear twice — once under `prefers-color-scheme: dark`
+  (guarded by `:not([data-theme="light"])`) and once under `[data-theme="dark"]`,
+  so the manual toggle wins in both directions.
+- The appearance control is three-state (system → light → dark), mirroring iOS.
+  Only an explicit choice writes `data-theme`; "system" removes the attribute
+  and hands control back to the media query.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The `.glass` material is four stacked shadows: a lit rim on the top-left edges,
+a shaded rim on the bottom-right, a hairline ring (defines the edge against any
+backdrop), and an outer drop shadow. The rim direction matches the light source
+in `.ambient` — that consistency is what stops it reading as generic frosted
+plastic. The diagonal sheen is a `background-image` composited over the fill.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+The palette is deliberately achromatic. Greys carry no hue tint, so `--accent`
+is the only chromatic event on the page. Three accent variants exist
+(`--accent` for fills, `--accent-text` per theme) purely to hold WCAG AA;
+they sit within 4% of each other and read as one blue.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+The backdrop is static. No animation means nothing composites per frame.
+`prefers-reduced-motion` additionally disables reveals and smooth scrolling.
