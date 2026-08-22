@@ -9,7 +9,8 @@
 /coverage
 
 # production
-/build
+/dist
+/.ssr-out
 
 # misc
 .DS_Store
