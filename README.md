@@ -1,80 +1,58 @@
 # lukemcd.dev
 
-Personal site for Luke McDougall — Senior iOS Engineer at Target.
+My personal site. React + Vite, hosted on Vercel.
 
-Single-page React app with a Liquid Glass visual language: translucent layered
-surfaces with directional specular edges, lit by a single static light source.
-Achromatic palette with one accent. Light and dark.
-
-## Stack
-
-| | |
-|---|---|
-| Build | Vite 7 |
-| UI | React 19 |
-| Styling | Tailwind CSS 4 (CSS-first config, no `tailwind.config.js`) |
-| Runtime deps | `react`, `react-dom` — that's the whole list |
-
-Icons are hand-rolled inline SVG in `src/components/Icons.jsx`. Smooth scrolling
-is native CSS. There is no icon library, no scroll library, and no animation library.
-
-## Commands
+All the words and projects live in `src/content.js`. Styles are in `src/styles.css`.
 
 ```bash
 npm install
-npm run dev       # dev server on :5173
-npm run build     # production build to dist/
-npm run preview   # serve the production build locally
+npm run dev       # local site at http://localhost:5173
 ```
 
-## Where things live
+## Branches
 
-```
-index.html              entry + all meta/OG tags
-src/
-  main.jsx              React root
-  App.jsx               section composition
-  index.css             design tokens + Liquid Glass material  ← the design system
-  data/content.js       ALL page copy, in one file
-  lib/
-    useReveal.js        IntersectionObserver scroll reveal
-    useTheme.js         light / dark / system appearance
-  components/
-    Ambient.jsx         static light source the glass refracts
-    Nav.jsx             floating glass capsule + scroll-spy
-    Section.jsx         shared section shell
-    Hero.jsx  Work.jsx  Stack.jsx  About.jsx  Contact.jsx  Footer.jsx
-    Icons.jsx           inline SVG set
+| Branch | What it is | Where it shows up |
+|---|---|---|
+| `main` | **Production.** Only changes when you deploy. | lukemcd.dev |
+| `dev` | **Staging.** Pull requests merge here. | Vercel preview URL for `dev` |
+| anything else | A feature branch for one change. | Its own Vercel preview URL |
+
+Work flows one way: **feature branch → `dev` → `main`**.
+
+## Making a change
+
+```bash
+git checkout dev
+git pull
+git checkout -b my-change        # name it after what you're doing
 ```
 
-**To change any wording, edit `src/data/content.js`.** Components read from it;
-none of the copy is hardcoded in JSX.
+Edit, check it with `npm run dev`, then:
 
-Copy register is deliberately flat — fragments over sentences, concrete nouns,
-no rhetorical closers. If a line reads like a slogan, it does not belong.
+```bash
+git add -A
+git commit -m "Describe the change"
+git push -u origin my-change
+gh pr create --fill              # opens a PR into dev
+```
 
-## Design system notes
+Vercel comments on the PR with a preview link. When it looks right, merge the PR
+on GitHub. The `dev` preview updates on its own.
 
-Themes are defined as CSS custom properties in `src/index.css`:
+## Deploying to production
 
-- Light values live on bare `:root`.
-- Dark overrides appear twice — once under `prefers-color-scheme: dark`
-  (guarded by `:not([data-theme="light"])`) and once under `[data-theme="dark"]`,
-  so the manual toggle wins in both directions.
-- The appearance control is three-state (system → light → dark), mirroring iOS.
-  Only an explicit choice writes `data-theme`; "system" removes the attribute
-  and hands control back to the media query.
+When `dev` is ready to go live:
 
-The `.glass` material is four stacked shadows: a lit rim on the top-left edges,
-a shaded rim on the bottom-right, a hairline ring (defines the edge against any
-backdrop), and an outer drop shadow. The rim direction matches the light source
-in `.ambient` — that consistency is what stops it reading as generic frosted
-plastic. The diagonal sheen is a `background-image` composited over the fill.
+```bash
+npm run deploy
+```
 
-The palette is deliberately achromatic. Greys carry no hue tint, so `--accent`
-is the only chromatic event on the page. Three accent variants exist
-(`--accent` for fills, `--accent-text` per theme) purely to hold WCAG AA;
-they sit within 4% of each other and read as one blue.
+That copies `dev` onto `main`, and Vercel publishes lukemcd.dev a minute later.
+It never overwrites anything: if `main` somehow has changes `dev` doesn't, it
+stops with an error instead.
 
-The backdrop is static. No animation means nothing composites per frame.
-`prefers-reduced-motion` additionally disables reveals and smooth scrolling.
+## Undoing a bad deploy
+
+In Vercel, open the project → Deployments, pick the last good production
+deployment and choose **Promote to Production**. The site rolls back
+instantly. Then fix the problem on `dev` and deploy again.
