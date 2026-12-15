@@ -1,0 +1,22 @@
+# Copies dev onto main. Vercel then publishes main to lukemcd.dev.
+# main is locked so this is the only way it can change.
+name: Deploy to production
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          fetch-depth: 0
+
+      # Plain push: fails instead of overwriting if main has commits dev doesn't.
+      - run: git push origin HEAD:main

@@ -47,9 +47,13 @@ When `dev` is ready to go live:
 npm run deploy
 ```
 
-That copies `dev` onto `main`, and Vercel publishes lukemcd.dev a minute later.
-It never overwrites anything: if `main` somehow has changes `dev` doesn't, it
-stops with an error instead.
+That starts the **Deploy to production** GitHub Action, which copies `dev` onto
+`main`. Vercel publishes lukemcd.dev a minute later. You can also start it from
+the repo's Actions tab on GitHub.
+
+`main` is locked: nobody can push to it, force-push it or delete it. The Action
+is the only thing allowed to update it. It never overwrites anything: if `main`
+somehow has changes `dev` doesn't, it stops with an error instead.
 
 ## Undoing a bad deploy
 
