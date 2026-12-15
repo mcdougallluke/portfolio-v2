@@ -11,7 +11,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "vite"
+    "start": "vite",
+    "deploy": "git fetch origin && git push origin origin/dev:main"
   },
   "dependencies": {
     "react": "^19.2.0",
