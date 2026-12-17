@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Analytics } from '@vercel/analytics/react'
 import { me, projects, placeholders } from './content.js'
 
 function Project({ p, open, onToggle }) {
@@ -83,6 +84,7 @@ export default function App() {
           ))}
         </ul>
       </section>
+      <Analytics />
     </main>
   )
 }
